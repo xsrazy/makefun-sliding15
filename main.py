@@ -113,6 +113,10 @@ def make_solver(tables, delta):
     DT = delta
     dpart = DELTA_PART
     base = dpart * 3
+    moves = MOVES
+    place = PLACE
+    md_table = MD
+    goal = GOAL
 
     def solve(board):
         pos = [0] * 16
@@ -122,7 +126,7 @@ def make_solver(tables, delta):
             pos[t] = c
             state |= t << (4 * c)
             if t:
-                md += MD[t][c]
+                md += md_table[t][c]
         idx = []
         res = []
         for pi, part in enumerate(PARTS):
@@ -158,10 +162,10 @@ def make_solver(tables, delta):
             g = -negg
             if bget(state, 99) != g:
                 continue
-            if state == GOAL:
+            if state == goal:
                 return g
             ng = g + 1
-            for nb, sb, sn in MOVES[blank]:
+            for nb, sb, sn in moves[blank]:
                 t = (state >> sn) & 15
                 nst = state ^ (t << sb) ^ (t << sn)
                 if bget(nst, 99) <= ng:
@@ -169,12 +173,12 @@ def make_solver(tables, delta):
                 nidx = idx[:]
                 nres = res[:]
                 d = blank ^ nb
-                for slot, sh, pi in PLACE[t]:
+                for slot, sh, pi in place[t]:
                     o = idx[slot]
                     n = o ^ (d << sh)
                     nidx[slot] = n
                     nres[pi] += T[slot][n] - T[slot][o]
-                nmd = md + MD[t][blank] - MD[t][nb]
+                nmd = md + md_table[t][blank] - md_table[t][nb]
                 nf = ng + heuristic(nmd, nres, nidx, nb)
                 if nf > 60:
                     continue
